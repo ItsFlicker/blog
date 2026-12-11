@@ -1,6 +1,6 @@
 ---
 title: 模型认得某个技术，和能自己想出来用是两回事
-published: 2026-12-11
+published: 2026-12-10
 tags: [LLM, Eval, Pwn, Web]
 category: LLM
 draft: false
