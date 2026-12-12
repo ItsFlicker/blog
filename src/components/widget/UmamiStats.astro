@@ -54,18 +54,70 @@ const { class: className, style } = Astro.props;
         websiteId: "04bcb517-9094-400a-ab31-3bddae35800d",
         shareToken:
             "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ3ZWJzaXRlSWQiOiIwNGJjYjUxNy05MDk0LTQwMGEtYWIzMS0zYmRkYWUzNTgwMGQiLCJpYXQiOjE3NjYxMzcyNTF9._JyWtcx5d7RjjZKOxdjWkERsBy2Hle3oIi-Fcb5C7_A",
+        cacheKey: "umami_stats_cache_v1",
+        cacheTtlMs: 5 * 60 * 1000,
     };
+
+    interface UmamiStatsData {
+        pageviews: number;
+        visits: number;
+        visitors: number;
+    }
 
     function formatNumber(num: number): string {
         if (num >= 1000000) {
-            return (num / 1000000).toFixed(1) + "M";
-        } else if (num >= 1000) {
-            return (num / 1000).toFixed(1) + "K";
+            return `${(num / 1000000).toFixed(1)}M`;
+        }
+        if (num >= 1000) {
+            return `${(num / 1000).toFixed(1)}K`;
         }
         return num.toString();
     }
 
+    function renderStats(data: UmamiStatsData) {
+        const pageviewsElement = document.getElementById("total-pageviews");
+        const visitsElement = document.getElementById("total-visits");
+        const visitorsElement = document.getElementById("total-visitors");
+
+        if (pageviewsElement) {
+            pageviewsElement.textContent = formatNumber(data.pageviews || 0);
+            pageviewsElement.classList.remove("text-red-500");
+        }
+        if (visitsElement) {
+            visitsElement.textContent = formatNumber(data.visits || 0);
+            visitsElement.classList.remove("text-red-500");
+        }
+        if (visitorsElement) {
+            visitorsElement.textContent = formatNumber(data.visitors || 0);
+            visitorsElement.classList.remove("text-red-500");
+        }
+    }
+
+    function readCache(): { data: UmamiStatsData; fresh: boolean } | null {
+        try {
+            const raw = sessionStorage.getItem(UMAMI_CONFIG.cacheKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw) as {
+                ts: number;
+                data: UmamiStatsData;
+            };
+            if (!parsed?.data) return null;
+            return {
+                data: parsed.data,
+                fresh: Date.now() - parsed.ts < UMAMI_CONFIG.cacheTtlMs,
+            };
+        } catch {
+            return null;
+        }
+    }
+
     async function fetchUmamiStats() {
+        const cached = readCache();
+        if (cached) {
+            renderStats(cached.data);
+            if (cached.fresh) return;
+        }
+
         try {
             const endAt = Date.now();
             const startAt = 0;
@@ -84,26 +136,25 @@ const { class: className, style } = Astro.props;
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            const data = await response.json();
-            const pageviewsElement = document.getElementById("total-pageviews");
-            const visitsElement = document.getElementById("total-visits");
-            const visitorsElement = document.getElementById("total-visitors");
+            const raw = await response.json();
+            const data: UmamiStatsData = {
+                pageviews: raw.pageviews || 0,
+                visits: raw.visits || 0,
+                visitors: raw.visitors || 0,
+            };
+            renderStats(data);
 
-            if (pageviewsElement) {
-                pageviewsElement.textContent = formatNumber(
-                    data.pageviews || 0,
+            try {
+                sessionStorage.setItem(
+                    UMAMI_CONFIG.cacheKey,
+                    JSON.stringify({ ts: Date.now(), data }),
                 );
-            }
-
-            if (visitsElement) {
-                visitsElement.textContent = formatNumber(data.visits || 0);
-            }
-
-            if (visitorsElement) {
-                visitorsElement.textContent = formatNumber(data.visitors || 0);
+            } catch {
+                // ignore storage quota errors
             }
         } catch (error) {
             console.error("获取Umami统计数据失败:", error);
+            if (cached) return;
             const elements = [
                 "total-pageviews",
                 "total-visits",
@@ -119,9 +170,23 @@ const { class: className, style } = Astro.props;
         }
     }
 
-    document.addEventListener("DOMContentLoaded", fetchUmamiStats);
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", fetchUmamiStats, {
+            once: true,
+        });
+    } else {
+        fetchUmamiStats();
+    }
 
-    if (window.swup) {
+    if (window.swup?.hooks) {
         window.swup.hooks.on("page:view", fetchUmamiStats);
+    } else {
+        document.addEventListener(
+            "swup:enable",
+            () => {
+                window.swup.hooks.on("page:view", fetchUmamiStats);
+            },
+            { once: true },
+        );
     }
 </script>

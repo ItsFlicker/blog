@@ -1,13 +1,13 @@
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { siteConfig } from "@/config";
 
 declare global {
     interface Window {
-        lenis?: InstanceType<typeof Lenis>;
+        lenisInstance?: Lenis;
     }
 }
 
-let lenis: InstanceType<typeof Lenis> | null = null;
+let lenis: Lenis | null = null;
 let lenisRafId: number | null = null;
 
 /**
@@ -20,8 +20,8 @@ export function destroyLenis() {
     }
     lenis?.destroy();
     lenis = null;
-    if (window.lenis) {
-        delete window.lenis;
+    if (window.lenisInstance) {
+        delete window.lenisInstance;
     }
 }
 
@@ -38,19 +38,21 @@ function startLenisRaf() {
 }
 
 /**
- * Initialize Lenis smooth scrolling
+ * Initialize Lenis smooth scrolling lazily only when enabled in siteConfig
  */
-export function initLenis() {
+export async function initLenis() {
     destroyLenis();
 
     if (!siteConfig.scrolling.smooth) return;
 
-    lenis = new Lenis({
+    const { default: LenisCtor } = await import("lenis");
+
+    lenis = new LenisCtor({
         lerp: 0.1,
         smoothWheel: true,
     });
 
-    window.lenis = lenis;
+    window.lenisInstance = lenis;
 
     startLenisRaf();
 }

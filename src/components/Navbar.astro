@@ -26,17 +26,17 @@ const overflowLinks = links.slice(MAX_DESKTOP_LINKS);
 
 <div
   id="navbar"
-  class="z-50 mt-4 onload-animation card-transparent !overflow-visible backdrop-blur-md bg-white/30 dark:bg-black/30"
+  class="z-50 onload-animation card-transparent !overflow-visible backdrop-blur-md"
 >
   <div
     class:list={[
       className,
-      "card-transparent !overflow-visible !bg-transparent max-w-[var(--page-width)] h-[4.5rem] mx-auto flex items-center justify-between px-6 relative",
+      "!overflow-visible max-w-[var(--page-width)] h-[4.5rem] mx-auto flex items-center justify-between px-6 relative",
     ]}
   >
     <a
       href={url("/")}
-      class="logo-container block h-[3rem] px-4 transition duration-300 hover:scale-105 hover:bg-[var(--primary)]/5 active:scale-95 will-change-transform"
+      class="logo-container block h-[3rem] px-3 rounded-xl transition duration-300 hover:scale-105 hover:bg-[var(--primary)]/5 active:scale-95 will-change-transform"
       aria-label="Home"
     >
       {
@@ -45,6 +45,8 @@ const overflowLinks = links.slice(MAX_DESKTOP_LINKS);
             src={navBarConfig.logo.src}
             alt={siteConfig.title}
             class="h-full w-auto object-contain"
+            eager={true}
+            noDarken={true}
           />
         ) : (
           <div class="flex flex-row h-full text-[var(--primary)] text-[1.45rem] items-center text-md">

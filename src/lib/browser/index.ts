@@ -13,6 +13,10 @@ export {
     setupPhotoSwipeWithSwup,
 } from "./photoswipe";
 export { initScrollBehavior } from "./scroll-behavior";
-export { initCustomScrollbar } from "./scrollbar";
+export {
+    initCustomScrollbar,
+    initKatexScrollbars,
+    refreshCustomScrollbar,
+} from "./scrollbar";
 export { initSwupHooks, setupSwupHooks } from "./swup-hooks";
 export { initTableOfContents } from "./toc";

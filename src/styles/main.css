@@ -4,10 +4,6 @@
 @tailwind components;
 
 @layer components {
-  h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-    @apply transition;
-  }
-
   .markdown img,
   #post-cover img {
     @apply cursor-zoom-in;
@@ -80,11 +76,11 @@
 /* Components: cards, buttons, panels, helpers, etc. */
 @layer components {
   .card-base {
-    @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition shadow-sm;
+    @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-black/[0.04] dark:border-white/[0.06] transition shadow-sm;
   }
 
   .card-transparent {
-    @apply rounded-[var(--radius-large)] overflow-hidden bg-white/30 dark:bg-black/30 border border-white/20 shadow-lg transition;
+    @apply rounded-[var(--radius-large)] overflow-hidden bg-white/70 dark:bg-black/40 border border-black/[0.06] dark:border-white/[0.12] shadow-md transition;
   }
 
   .card-shadow {

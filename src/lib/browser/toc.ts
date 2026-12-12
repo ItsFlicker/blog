@@ -188,21 +188,38 @@ class TableOfContents extends HTMLElement {
         return min < value && value < max;
     }
 
+    private initialized = false;
+    private initFallbackTimer: number | null = null;
+
     connectedCallback() {
-        // Wait for the onload animation to finish so `getBoundingClientRect`
-        // returns correct values.
-        const animatedElement = document.querySelector(".prose");
-        if (animatedElement) {
-            animatedElement.addEventListener(
-                "animationend",
-                () => this.init(),
-                {
-                    once: true,
-                },
-            );
-        } else {
-            // If the animated element isn't found, just initialize immediately.
+        const startInit = () => {
+            if (this.initialized) return;
+            this.initialized = true;
+            if (this.initFallbackTimer !== null) {
+                clearTimeout(this.initFallbackTimer);
+                this.initFallbackTimer = null;
+            }
             this.init();
+        };
+
+        // Wait for the onload animation to finish so `getBoundingClientRect`
+        // returns correct values, with a fallback if reduced motion is active
+        // or the animation already completed.
+        const animatedElement = document.querySelector(".prose");
+        const hasRunningAnimation =
+            animatedElement &&
+            typeof animatedElement.getAnimations === "function" &&
+            animatedElement
+                .getAnimations()
+                .some((anim) => anim.playState === "running");
+
+        if (animatedElement && hasRunningAnimation) {
+            animatedElement.addEventListener("animationend", startInit, {
+                once: true,
+            });
+            this.initFallbackTimer = window.setTimeout(startInit, 600);
+        } else {
+            requestAnimationFrame(startInit);
         }
     }
 
@@ -254,11 +271,19 @@ class TableOfContents extends HTMLElement {
     }
 
     disconnectedCallback() {
+        if (this.initFallbackTimer !== null) {
+            clearTimeout(this.initFallbackTimer);
+            this.initFallbackTimer = null;
+        }
         this.sections.forEach((section) => {
-            this.observer.unobserve(section);
+            if (section) {
+                this.observer.unobserve(section);
+            }
         });
         this.observer.disconnect();
-        this.tocEl?.removeEventListener("click", this.handleAnchorClick);
+        this.tocEl?.removeEventListener("click", this.handleAnchorClick, {
+            capture: true,
+        });
     }
 }
 

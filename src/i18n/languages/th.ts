@@ -5,6 +5,7 @@ export const th: Translation = {
     [Key.home]: "หน้าแรก",
     [Key.about]: "เกี่ยวกับเรา",
     [Key.archive]: "คลัง",
+    [Key.link]: "ลิงก์",
     [Key.search]: "ค้นหา",
 
     [Key.tags]: "ป้ายกำกับ",

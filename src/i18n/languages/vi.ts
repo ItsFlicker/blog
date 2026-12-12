@@ -5,6 +5,7 @@ export const vi: Translation = {
     [Key.home]: "Trang chủ",
     [Key.about]: "Giới thiệu",
     [Key.archive]: "Lưu trữ",
+    [Key.link]: "Liên kết",
     [Key.search]: "Tìm kiếm",
 
     [Key.tags]: "Thẻ",

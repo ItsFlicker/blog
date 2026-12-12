@@ -1,41 +1,60 @@
-import { OverlayScrollbars } from "overlayscrollbars";
+import { ClickScrollPlugin, OverlayScrollbars } from "overlayscrollbars";
+
+OverlayScrollbars.plugin(ClickScrollPlugin);
+
+let bodyOsInstance: ReturnType<typeof OverlayScrollbars> | null = null;
 
 /**
- * Initialize custom scrollbar for the body element
+ * Initialize custom scrollbar for the body element (once) and KaTeX blocks
  */
 export function initCustomScrollbar() {
-    const bodyElement = document.querySelector("body");
+    const bodyElement = document.body;
     if (!bodyElement) return;
 
-    OverlayScrollbars(
-        // docs say that a initialization to the body element would affect native functionality like window.scrollTo
-        // but just leave it here for now
-        {
-            target: bodyElement,
-            cancel: {
-                nativeScrollbarsOverlaid: true, // don't initialize the overlay scrollbar if there is a native one
+    if (!bodyOsInstance || !OverlayScrollbars.valid(bodyOsInstance)) {
+        bodyOsInstance = OverlayScrollbars(
+            {
+                target: bodyElement,
+                cancel: {
+                    nativeScrollbarsOverlaid: true,
+                },
             },
-        },
-        {
-            scrollbars: {
-                theme: "scrollbar-base scrollbar-auto py-1",
-                autoHide: "move",
-                autoHideDelay: 500,
-                autoHideSuspend: false,
+            {
+                scrollbars: {
+                    theme: "scrollbar-base scrollbar-auto",
+                    autoHide: "never",
+                    clickScroll: true,
+                    dragScroll: true,
+                },
             },
-        },
-    );
+        );
+    }
 
+    initKatexScrollbars();
+}
+
+/**
+ * Refresh body scrollbar measurements and initialize KaTeX scrollbars after Swup navigation
+ */
+export function refreshCustomScrollbar() {
+    if (bodyOsInstance && OverlayScrollbars.valid(bodyOsInstance)) {
+        bodyOsInstance.update(true);
+    } else {
+        initCustomScrollbar();
+        return;
+    }
     initKatexScrollbars();
 }
 
 /**
  * Initialize scrollbars for KaTeX mathematical formulas using Intersection Observer
  */
-function initKatexScrollbars() {
+export function initKatexScrollbars() {
     const katexElements = document.querySelectorAll(
-        ".katex-display",
+        ".katex-display:not([data-scrollbar-initialized])",
     ) as NodeListOf<HTMLElement>;
+
+    if (katexElements.length === 0) return;
 
     const katexObserverOptions = {
         root: null,
@@ -63,6 +82,7 @@ function initKatexScrollbars() {
                 autoHide: "leave",
                 autoHideDelay: 500,
                 autoHideSuspend: false,
+                clickScroll: true,
             },
         });
 

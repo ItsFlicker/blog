@@ -1,15 +1,21 @@
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 
-let lightbox: PhotoSwipeLightbox;
-const pswp = import("photoswipe");
+let lightbox: PhotoSwipeLightbox | null = null;
 
 /**
- * Create and initialize PhotoSwipe lightbox
+ * Create and initialize PhotoSwipe lightbox lazily on image click
  */
 export function createPhotoSwipe() {
+    lightbox?.destroy?.();
+    lightbox = null;
+
+    if (!document.querySelector(".markdown img, #post-cover img")) {
+        return;
+    }
+
     lightbox = new PhotoSwipeLightbox({
-        gallery: ".custom-md img, #post-cover img",
-        pswpModule: () => pswp,
+        gallery: ".markdown img, #post-cover img",
+        pswpModule: () => import("photoswipe"),
         closeSVG:
             '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg>',
         zoomSVG:
@@ -43,9 +49,8 @@ export function createPhotoSwipe() {
  * Setup PhotoSwipe with Swup page transitions
  */
 export function setupPhotoSwipeWithSwup() {
-    if (!lightbox) {
-        createPhotoSwipe();
-    }
+    createPhotoSwipe();
+
     window.swup.hooks.on("page:view", () => {
         createPhotoSwipe();
     });
@@ -54,6 +59,7 @@ export function setupPhotoSwipeWithSwup() {
         "content:replace",
         () => {
             lightbox?.destroy?.();
+            lightbox = null;
         },
         { before: true },
     );
@@ -66,6 +72,8 @@ export function initPhotoSwipe() {
     if (window.swup) {
         setupPhotoSwipeWithSwup();
     } else {
-        document.addEventListener("swup:enable", setupPhotoSwipeWithSwup);
+        document.addEventListener("swup:enable", setupPhotoSwipeWithSwup, {
+            once: true,
+        });
     }
 }

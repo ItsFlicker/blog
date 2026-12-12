@@ -5,7 +5,6 @@ import "@fontsource/roboto/700.css";
 import "@fontsource/m-plus-rounded-1c/400.css";
 import "@fontsource/m-plus-rounded-1c/500.css";
 import "@fontsource/m-plus-rounded-1c/700.css";
-import "katex/dist/katex.css";
 
 // blog styles
 import "../styles/variables.styl";
@@ -14,9 +13,9 @@ import "../styles/markdown-extend.styl";
 import "../styles/transition.css";
 import "../styles/scrollbar.css";
 import "../styles/expressive-code.css";
+import "../styles/photoswipe.css";
 
 import FaviconLinks from "@components/FaviconLinks.astro";
-import LoadingCover from "@components/LoadingCover.astro";
 import SEOMeta from "@components/SEOMeta.astro";
 import ThemeScript from "@components/ThemeScript.astro";
 import { profileConfig, siteConfig } from "@/config";
@@ -125,7 +124,6 @@ const siteLang = lang.replace("_", "-");
 	>
 		<div id="config-carrier" data-hue={siteConfig.themeColor.hue}></div>
 
-		<LoadingCover />
 		<slot />
 	</body>
 </html>
@@ -146,7 +144,6 @@ const siteLang = lang.replace("_", "-");
 	import { initSwupHooks } from "@lib/browser/swup-hooks";
 	import { initScrollBehavior } from "@lib/browser/scroll-behavior";
 	import { initClickOutsideHandlers } from "@lib/browser/click-outside";
-	import { initLoadingCover } from "@lib/browser/loading-cover";
 	import { initNavbar } from "@lib/browser/navbar";
 
 	function loadTheme() {
@@ -161,9 +158,8 @@ const siteLang = lang.replace("_", "-");
 	function init() {
 		loadTheme();
 		loadHue();
-		initLoadingCover();
 		initCustomScrollbar();
-		initLenis();
+		void initLenis();
 		initClickOutsideHandlers();
 		initSwupHooks();
 		initScrollBehavior();

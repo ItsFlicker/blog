@@ -3,26 +3,25 @@
 ## 团队
 
 <style>
-    
     .users-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-        margin-bottom: 40px;
+        gap: 1.25rem;
+        margin: 1rem 0 2rem;
     }
 
     .profile-card {
-        background-color: #ffffff;
-        border-radius: 16px;
-        padding: 25px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        border: 1px solid #f0f0f0;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background-color: var(--btn-regular-bg);
+        border-radius: 1rem;
+        padding: 0.75rem;
+        border: 1px solid var(--line-divider);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
     }
 
     .profile-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        transform: translateY(-3px);
+        background-color: var(--btn-regular-bg-hover);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
     }
 
     .profile-link {
@@ -30,23 +29,21 @@
         align-items: center;
         text-decoration: none;
         color: inherit;
-        padding: 10px;
-        border-radius: 12px;
-        transition: background-color 0.3s;
-    }
-
-    .profile-link:hover {
-        background-color: #f8f9fa;
+        padding: 0.5rem;
+        border-radius: 0.75rem;
     }
 
     .avatar {
-        width: 70px;
-        height: 70px;
-        border-radius: 16px;
-        object-fit: cover;
-        border: 2px solid #f0f0f0;
-        margin-right: 15px;
-        transition: transform 0.3s ease;
+        width: 64px;
+        height: 64px;
+        border-radius: 0.875rem;
+        object-fit: contain;
+        padding: 0.35rem;
+        background-color: oklch(0.24 0.04 var(--hue));
+        border: 1px solid var(--line-divider);
+        margin: 0 1rem 0 0 !important;
+        flex-shrink: 0;
+        transition: transform 0.25s ease;
     }
 
     .profile-link:hover .avatar {
@@ -56,68 +53,45 @@
     .user-info {
         text-align: left;
         flex-grow: 1;
+        min-width: 0;
     }
 
     .user-id {
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: #333;
-        margin-bottom: 5px;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: rgba(0, 0, 0, 0.88);
+        margin-bottom: 0.2rem;
+        line-height: 1.3;
+    }
+
+    :root.dark .user-id {
+        color: rgba(255, 255, 255, 0.92);
     }
 
     .user-title {
-        color: #666;
-        font-size: 0.9rem;
+        color: rgba(0, 0, 0, 0.58);
+        font-size: 0.875rem;
+        line-height: 1.4;
     }
 
-    .arrow {
-        color: #999;
-        font-size: 1.3rem;
-        opacity: 0.7;
-        transition: opacity 0.3s, transform 0.3s;
+    :root.dark .user-title {
+        color: rgba(255, 255, 255, 0.62);
     }
 
-    .profile-link:hover .arrow {
-        opacity: 1;
-        transform: translateX(5px);
-        color: #4a6cf7;
-    }
-
-    @media (max-width: 900px) {
-        .users-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
         .users-grid {
             grid-template-columns: 1fr;
         }
-        
-        .profile-link {
-            flex-direction: column;
-            text-align: center;
-        }
-        
-        .avatar {
-            margin-right: 0;
-            margin-bottom: 15px;
-        }
-        
-        .user-info {
-            text-align: center;
-        }
     }
-
 </style>
 
 <div class="users-grid">
     <div class="profile-card">
-        <a href="https://www.kap0k.top/" class="profile-link">
-            <img src="https://www.kap0k.top/kap0k.png" alt="avatar" class="avatar">
+        <a href="https://www.kap0k.top/" target="_blank" rel="noopener noreferrer" class="profile-link no-styling">
+            <img src="https://www.kap0k.top/kap0k.png" alt="Kap0k avatar" class="avatar" loading="lazy">
             <div class="user-info">
-            <div class="user-id">Kap0k</div>
-            <div class="user-title">华南理工大学网络安全研究团队</div>
+                <div class="user-id">Kap0k</div>
+                <div class="user-title">华南理工大学网络安全研究团队</div>
             </div>
         </a>
     </div>

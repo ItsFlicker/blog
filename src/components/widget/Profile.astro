@@ -27,6 +27,7 @@ const config = profileConfig;
             src={config.avatar || ""}
             alt="Profile Image of the Author"
             class="mx-auto lg:w-full h-full lg:mt-0"
+            eager={true}
         />
     </a>
     <div class="px-2">
@@ -36,12 +37,16 @@ const config = profileConfig;
             {config.name}
         </div>
         <div
-            class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"
+            class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-3 transition"
         >
         </div>
-        <div class="text-center text-neutral-400 mb-2.5 transition">
-            {config.bio}
-        </div>
+        {
+            config.bio && (
+                <div class="text-center text-neutral-400 mb-2.5 transition">
+                    {config.bio}
+                </div>
+            )
+        }
         <div class="flex flex-wrap gap-2 justify-center mb-1">
             {
                 config.links.length > 1 &&

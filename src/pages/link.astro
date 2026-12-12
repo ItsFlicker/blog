@@ -5,25 +5,25 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const friendsData = [
     {
-        name: " xNftrOne",
+        name: "xNftrOne",
         url: "https://www.cnblogs.com/xNftrOne",
         avatar: "https://ooo.0x0.ooo/2025/05/27/OdV7Q6.jpg",
         description: "hamburger方向创始人",
     },
     {
-        name: " L1nk",
+        name: "L1nk",
         url: "https://li1nk3.github.io/",
         avatar: "https://li1nk3.github.io/image/icon.jpg",
         description: "Live long and pwn",
     },
     {
-        name: " mxym",
+        name: "mxym",
         url: "https://mxym.github.io/",
-        avatar: "https://mxym.github.io/_astro/demo-avatar.TAkPeSHo_1gHfxM.webp",
+        avatar: "https://mxym.github.io/_astro/demo-avatar.TAkPeSHo_6SEqT.webp",
         description: "萌新一枚",
     },
     {
-        name: " ghsc",
+        name: "ghsc",
         url: "https://ghsc223311.github.io/",
         avatar: "https://avatars.githubusercontent.com/u/118068078?v=4",
         description: "",
@@ -37,7 +37,7 @@ const friendsData = [
         class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32"
     >
         <div class="card-base z-10 px-9 py-6 relative w-full">
-            <h1 class="text-2xl font-bold mb-4">友情链接</h1>
+            <h1 class="text-2xl font-bold mb-5 text-90">友情链接</h1>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {
@@ -45,23 +45,28 @@ const friendsData = [
                         <a
                             href={friend.url}
                             target="_blank"
-                            class="group flex items-center p-4 rounded-lg bg-[var(--card-bg)] border border-black/5 dark:border-white/10 hover:bg-[var(--btn-plain-bg-hover)] transition-all duration-300 decoration-none no-underline"
+                            rel="noopener noreferrer"
+                            class="group flex items-center p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--line-divider)] hover:bg-[var(--btn-plain-bg-hover)] hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 decoration-none no-underline"
                         >
                             <div class="flex-shrink-0 mr-4">
                                 <img
                                     src={friend.avatar}
                                     alt={friend.name}
-                                    class="w-16 h-16 rounded-full object-cover border-2 border-white/20 group-hover:rotate-12 transition-transform duration-300"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-14 h-14 rounded-full object-cover border-2 border-[var(--line-divider)] group-hover:scale-105 transition-transform duration-300"
                                 />
                             </div>
 
                             <div class="overflow-hidden">
-                                <h3 class="font-bold text-lg truncate group-hover:text-[var(--primary)] transition-colors">
+                                <h3 class="font-bold text-lg truncate text-90 group-hover:text-[var(--primary)] transition-colors">
                                     {friend.name}
                                 </h3>
-                                <p class="text-sm opacity-60 line-clamp-2 mt-1">
-                                    {friend.description}
-                                </p>
+                                {friend.description && (
+                                    <p class="text-sm text-50 line-clamp-2 mt-0.5">
+                                        {friend.description}
+                                    </p>
+                                )}
                             </div>
                         </a>
                     ))

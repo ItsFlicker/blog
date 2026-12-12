@@ -1,26 +1,15 @@
 .scrollbar-base.os-scrollbar {
-    @apply transition-all;
-    pointer-events: unset;
-
-    &.os-scrollbar-horizontal {
-        @apply py-1 px-2 h-4;
-        .os-scrollbar-track .os-scrollbar-handle {
-            @apply rounded-full h-1;
-        }
-        &:hover .os-scrollbar-track .os-scrollbar-handle {
-            @apply h-2;
-        }
-    }
-
-    &.os-scrollbar-vertical {
-        @apply px-1 py-1 w-4;
-        .os-scrollbar-track .os-scrollbar-handle {
-            @apply rounded-full w-1;
-        }
-        &:hover .os-scrollbar-track .os-scrollbar-handle {
-            @apply w-2;
-        }
-    }
+    box-sizing: border-box;
+    --os-size: 14px;
+    --os-padding-perpendicular: 3px;
+    --os-padding-axis: 4px;
+    --os-track-border-radius: 9999px;
+    --os-handle-border-radius: 9999px;
+    --os-handle-min-size: 40px;
+    --os-handle-perpendicular-size: 62%;
+    --os-handle-perpendicular-size-hover: 100%;
+    --os-handle-perpendicular-size-active: 100%;
+    --os-handle-interactive-area-offset: 6px;
 }
 
 .os-scrollbar {

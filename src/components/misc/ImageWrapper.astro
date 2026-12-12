@@ -9,12 +9,12 @@ interface Props {
 	position?: string;
 	basePath?: string;
 	noDarken?: boolean;
+	eager?: boolean;
 }
 
 import { Image } from "astro:assets";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { generateImageCover } from "@utils/image-cover";
 import { url } from "@utils/url";
 
 const {
@@ -24,6 +24,7 @@ const {
 	position = "center",
 	basePath = "/",
 	noDarken = false,
+	eager = false,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -46,16 +47,10 @@ if (isLocal) {
 			import: "default",
 		},
 	);
-	let normalizedPath = path
+	const normalizedPath = path
 		.normalize(path.join("../../", basePath, src))
 		.replace(/\\/g, "/");
 	const file = files[normalizedPath];
-	if (!file) {
-		console.error(
-			`\n[ERROR] Image file not found: ${normalizedPath.replace("../../", "src/")}`,
-		);
-	}
-
 	if (!file) {
 		console.error(
 			`\n[ERROR] Image file not found: ${normalizedPath.replace("../../", "src/")}`,
@@ -65,23 +60,14 @@ if (isLocal) {
 	}
 }
 
-let shouldDarken = !noDarken;
-let imageCover = null;
-if (isLocal && img && !noDarken) {
-	const normalizedPath = path
-		.normalize(path.join("../../", basePath, src))
-		.replace(/\\/g, "/");
-
-	const absolutePath = path.resolve(
-		path.join(process.cwd(), "src", normalizedPath.replace("../../", "")),
-	);
-
-	if (shouldDarken) {
-		imageCover = await generateImageCover(absolutePath);
-	}
-}
-
+const shouldDarken = !noDarken;
 const imageStyle = `object-position: ${position}`;
+const imgClass = [
+	"w-full h-full object-cover transition-opacity duration-200",
+	shouldDarken ? "dark:brightness-90" : "",
+]
+	.filter(Boolean)
+	.join(" ");
 ---
 
 <div
@@ -90,13 +76,7 @@ const imageStyle = `object-position: ${position}`;
 	data-image-wrapper
 >
 	<div
-		class="placeholder absolute inset-0 animate-pulse bg-neutral-800/40 dark:bg-neutral-700/40"
-		aria-hidden="true"
-	>
-	</div>
-
-	<div
-		class="error-message hidden absolute inset-0 items-center justify-center text-sm text-black/50 dark:text-white/50"
+		class="error-message hidden absolute inset-0 items-center justify-center text-sm text-black/50 dark:text-white/50 bg-neutral-200/60 dark:bg-neutral-800/60"
 	>
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
@@ -116,27 +96,15 @@ const imageStyle = `object-position: ${position}`;
 	</div>
 
 	{
-		shouldDarken &&
-			(imageCover ? (
-				<img
-					src={imageCover}
-					aria-hidden="true"
-					alt=""
-					class="transition-all duration-300 absolute inset-0 w-full h-full object-cover pointer-events-none opacity-0 dark:opacity-40"
-					style={imageStyle}
-				/>
-			) : (
-				<div class="transition-all duration-300 absolute inset-0 dark:bg-black/30 pointer-events-none" />
-			))
-	}
-	{
 		isLocal && img && (
 			<Image
 				src={img}
 				alt={alt || ""}
-				class="w-full h-full object-cover opacity-0"
+				class={imgClass}
 				style={imageStyle}
-				loading="lazy"
+				loading={eager ? "eager" : "lazy"}
+				decoding="async"
+				fetchpriority={eager ? "high" : undefined}
 				data-main-image
 			/>
 		)
@@ -146,9 +114,11 @@ const imageStyle = `object-position: ${position}`;
 			<img
 				src={isPublic ? url(src) : src}
 				alt={alt || ""}
-				class="w-full h-full object-cover opacity-0"
+				class={imgClass}
 				style={imageStyle}
-				loading="lazy"
+				loading={eager ? "eager" : "lazy"}
+				decoding="async"
+				fetchpriority={eager ? "high" : undefined}
 				data-main-image
 			/>
 		)
@@ -156,40 +126,41 @@ const imageStyle = `object-position: ${position}`;
 </div>
 
 <script>
-	function setupImageLoad() {
+	function setupImageErrors() {
 		const wrappers = document.querySelectorAll("[data-image-wrapper]");
 
 		wrappers.forEach((wrapper) => {
 			const img = wrapper.querySelector(
 				"img[data-main-image]",
-			) as HTMLImageElement;
-			const placeholder = wrapper.querySelector(".placeholder");
+			) as HTMLImageElement | null;
 			const errorMessage = wrapper.querySelector(".error-message");
 
-			if (!img || !placeholder || !errorMessage) return;
+			if (!img || !errorMessage) return;
 
-			function handleLoad() {
-				img?.classList.remove("opacity-0");
-				placeholder?.classList.add("hidden", "pointer-events-none");
-			}
+			const showError = () => {
+				img.classList.add("opacity-0");
+				errorMessage.classList.remove("hidden");
+				errorMessage.classList.add("flex", "flex-col");
+			};
 
-			function handleError() {
-				placeholder?.classList.remove("hidden");
-				errorMessage?.classList.remove("hidden");
-				errorMessage?.classList.add("flex", "flex-col");
-			}
-
-			if (img.complete && img.naturalWidth > 0) {
-				handleLoad();
-			} else if (img.complete && img.naturalWidth === 0) {
-				handleError();
+			if (img.complete && img.naturalWidth === 0) {
+				showError();
 			} else {
-				img.onload = handleLoad;
-				img.onerror = handleError;
+				img.addEventListener("error", showError, { once: true });
 			}
 		});
 	}
 
-	document.addEventListener("astro:page-load", setupImageLoad);
-	setupImageLoad();
+	setupImageErrors();
+	if (window.swup?.hooks) {
+		window.swup.hooks.on("page:view", setupImageErrors);
+	} else {
+		document.addEventListener(
+			"swup:enable",
+			() => {
+				window.swup.hooks.on("page:view", setupImageErrors);
+			},
+			{ once: true },
+		);
+	}
 </script>

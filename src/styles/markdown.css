@@ -201,12 +201,12 @@
      * Blockquotes
      * --------------------------- */
     blockquote {
-        @apply not-italic border-transparent relative;
+        @apply not-italic border-transparent relative rounded-xl py-2 pl-4 pr-4 bg-black/[0.02] dark:bg-white/[0.03];
         font-weight: inherit;
 
         &::before {
-            @apply content-[''] absolute -left-1 block transition bg-[var(--btn-regular-bg)]
-            h-full w-1 rounded-full;
+            @apply content-[''] absolute left-0 top-2 bottom-2 block transition bg-[var(--primary)] opacity-60
+            w-1 rounded-full;
         }
 
         /* Remove default quote styling */
@@ -214,6 +214,52 @@
         p::after {
             @apply content-none;
         }
+    }
+
+    /* -----------------------------
+     * Tables
+     * --------------------------- */
+    table {
+        @apply w-full my-5 border-collapse text-sm;
+    }
+
+    @media (max-width: 768px) {
+        table {
+            @apply block overflow-x-auto;
+        }
+    }
+
+    thead {
+        @apply border-b border-[var(--line-divider)];
+        background: var(--btn-regular-bg);
+    }
+
+    thead th {
+        @apply px-3.5 py-2.5 font-semibold text-left;
+
+        &:first-child {
+            border-top-left-radius: 0.625rem;
+        }
+
+        &:last-child {
+            border-top-right-radius: 0.625rem;
+        }
+    }
+
+    tbody tr {
+        @apply border-b border-[var(--line-divider)] transition-colors;
+
+        &:hover {
+            background: var(--btn-plain-bg-hover);
+        }
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    tbody td {
+        @apply px-3.5 py-2.5 align-top;
     }
 
     /* -----------------------------
