@@ -4,6 +4,7 @@ published: 2026-12-11
 tags: [LLM, Eval, Pwn]
 category: LLM
 draft: false
+unlisted: true
 ---
 
 上一篇写了怎么测模型能不能自己想到某个利用技术，这篇接着记另一件事：怎么用测试结果来决定技能文档里哪些内容该留、哪些该删。

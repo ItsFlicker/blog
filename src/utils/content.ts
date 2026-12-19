@@ -3,11 +3,17 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url";
 
-async function fetchPosts() {
+interface FetchPostsOptions {
+    includeUnlisted?: boolean;
+}
+
+async function fetchPosts({ includeUnlisted = false }: FetchPostsOptions = {}) {
     const isProd = import.meta.env.PROD;
-    return getCollection("posts", ({ data }) =>
-        isProd ? data.draft !== true : true,
-    );
+    return getCollection("posts", ({ data }) => {
+        if (isProd && data.draft === true) return false;
+        if (!includeUnlisted && data.unlisted === true) return false;
+        return true;
+    });
 }
 
 function toTimeDesc(d?: unknown): number {
@@ -17,8 +23,8 @@ function toTimeDesc(d?: unknown): number {
 }
 
 /** Get posts sorted by published desc */
-async function getRawSortedPosts() {
-    const all = await fetchPosts();
+async function getRawSortedPosts(options: FetchPostsOptions = {}) {
+    const all = await fetchPosts(options);
     // Copy before sort to avoid mutating the original array reference
     return [...all].sort(
         (a, b) => toTimeDesc(b.data.published) - toTimeDesc(a.data.published),
@@ -34,9 +40,9 @@ export type PostWithNav = CollectionEntry<"posts"> & {
     };
 };
 
-/** Sorted posts with prev/next info */
+/** Sorted listed posts with prev/next info (excludes unlisted posts) */
 export async function getSortedPosts(): Promise<PostWithNav[]> {
-    const sorted = await getRawSortedPosts();
+    const sorted = await getRawSortedPosts({ includeUnlisted: false });
 
     return sorted.map((post, idx, arr) => {
         const prev = arr[idx + 1];
@@ -53,6 +59,26 @@ export async function getSortedPosts(): Promise<PostWithNav[]> {
             },
         };
     });
+}
+
+/** All routable posts including unlisted posts (unlisted posts do not link into prev/next navigation) */
+export async function getAllPosts(): Promise<PostWithNav[]> {
+    const listedWithNav = await getSortedPosts();
+    const all = await getRawSortedPosts({ includeUnlisted: true });
+    const unlisted: PostWithNav[] = all
+        .filter((post) => post.data.unlisted === true)
+        .map((post) => ({
+            ...post,
+            data: {
+                ...post.data,
+                prevSlug: "",
+                prevTitle: "",
+                nextSlug: "",
+                nextTitle: "",
+            },
+        }));
+
+    return [...listedWithNav, ...unlisted];
 }
 
 export type PostForList = {

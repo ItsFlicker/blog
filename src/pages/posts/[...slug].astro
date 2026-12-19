@@ -5,7 +5,7 @@ import Markdown from "@components/misc/Markdown.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getSortedPosts } from "@utils/content";
+import { getAllPosts } from "@utils/content";
 import { getDir, getPostUrlBySlug } from "@utils/url";
 import { Icon } from "astro-icon/components";
 import { licenseConfig } from "src/config";
@@ -15,7 +15,7 @@ import { profileConfig, siteConfig } from "../../config";
 import { formatDateToYYYYMMDD } from "../../utils/date";
 
 export async function getStaticPaths() {
-    const blogEntries = await getSortedPosts();
+    const blogEntries = await getAllPosts();
     return blogEntries.map((entry) => ({
         params: { slug: entry.slug },
         props: { entry },
@@ -24,6 +24,8 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const isUnlisted = entry.data.unlisted === true;
+const hasAdjacentPosts = Boolean(entry.data.nextSlug || entry.data.prevSlug);
 
 const jsonLd = {
     "@context": "https://schema.org",
@@ -52,6 +54,11 @@ const jsonLd = {
     setOGTypeArticle={true}
     headings={headings}
 >
+    {
+        isUnlisted && (
+            <meta slot="head" name="robots" content="noindex, nofollow" />
+        )
+    }
     <script
         is:inline
         slot="head"
@@ -63,6 +70,7 @@ const jsonLd = {
     >
         <div
             id="post-container"
+            data-pagefind-ignore={isUnlisted ? "" : undefined}
             class:list={[
                 "card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
                 {},
@@ -108,9 +116,9 @@ const jsonLd = {
             <!-- title -->
             <div class="relative onload-animation">
                 <div
-                    data-pagefind-body
-                    data-pagefind-weight="10"
-                    data-pagefind-meta="title"
+                    data-pagefind-body={isUnlisted ? undefined : ""}
+                    data-pagefind-weight={isUnlisted ? undefined : "10"}
+                    data-pagefind-meta={isUnlisted ? undefined : "title"}
                     class="transition w-full block font-bold mb-3
                     text-3xl md:text-[2.25rem]/[2.75rem]
                     text-black/90 dark:text-white/90
@@ -150,7 +158,10 @@ const jsonLd = {
                 )
             }
 
-            <Markdown class="mb-6 markdown-content onload-animation">
+            <Markdown
+                class="mb-6 markdown-content onload-animation"
+                searchable={!isUnlisted}
+            >
                 <Content components={{ img: ImageWrapper }} />
             </Markdown>
 
@@ -167,55 +178,57 @@ const jsonLd = {
         </div>
     </div>
 
-    <div
-        class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full"
-    >
-        <a
-            href={entry.data.nextSlug
-                ? getPostUrlBySlug(entry.data.nextSlug)
-                : "#"}
-            class:list={[
-                "w-full font-bold overflow-hidden active:scale-95",
-                { "pointer-events-none": !entry.data.nextSlug },
-            ]}
-        >
-            {
-                entry.data.nextSlug && (
-                    <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4">
-                        <Icon
-                            name="material-symbols:chevron-left-rounded"
-                            class="text-[2rem] text-[var(--primary)]"
-                        />
-                        <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                            {entry.data.nextTitle}
+    {
+        hasAdjacentPosts && (
+            <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
+                <a
+                    href={
+                        entry.data.nextSlug
+                            ? getPostUrlBySlug(entry.data.nextSlug)
+                            : "#"
+                    }
+                    class:list={[
+                        "w-full font-bold overflow-hidden active:scale-95",
+                        { "pointer-events-none": !entry.data.nextSlug },
+                    ]}
+                >
+                    {entry.data.nextSlug && (
+                        <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4">
+                            <Icon
+                                name="material-symbols:chevron-left-rounded"
+                                class="text-[2rem] text-[var(--primary)]"
+                            />
+                            <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
+                                {entry.data.nextTitle}
+                            </div>
                         </div>
-                    </div>
-                )
-            }
-        </a>
+                    )}
+                </a>
 
-        <a
-            href={entry.data.prevSlug
-                ? getPostUrlBySlug(entry.data.prevSlug)
-                : "#"}
-            class:list={[
-                "w-full font-bold overflow-hidden active:scale-95",
-                { "pointer-events-none": !entry.data.prevSlug },
-            ]}
-        >
-            {
-                entry.data.prevSlug && (
-                    <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4">
-                        <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                            {entry.data.prevTitle}
+                <a
+                    href={
+                        entry.data.prevSlug
+                            ? getPostUrlBySlug(entry.data.prevSlug)
+                            : "#"
+                    }
+                    class:list={[
+                        "w-full font-bold overflow-hidden active:scale-95",
+                        { "pointer-events-none": !entry.data.prevSlug },
+                    ]}
+                >
+                    {entry.data.prevSlug && (
+                        <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4">
+                            <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
+                                {entry.data.prevTitle}
+                            </div>
+                            <Icon
+                                name="material-symbols:chevron-right-rounded"
+                                class="text-[2rem] text-[var(--primary)]"
+                            />
                         </div>
-                        <Icon
-                            name="material-symbols:chevron-right-rounded"
-                            class="text-[2rem] text-[var(--primary)]"
-                        />
-                    </div>
-                )
-            }
-        </a>
-    </div>
+                    )}
+                </a>
+            </div>
+        )
+    }
 </MainGridLayout>

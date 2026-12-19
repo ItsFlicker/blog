@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
@@ -101,7 +103,33 @@ export default defineConfig({
             },
         }),
         svelte(),
-        sitemap(),
+        sitemap({
+            filter: (page) => {
+                try {
+                    const { pathname } = new URL(page);
+                    const relPath = decodeURIComponent(pathname).replace(
+                        /^\/+|\/+$/g,
+                        "",
+                    );
+                    if (!relPath.startsWith("posts/")) return true;
+                    const htmlPath = path.join(
+                        process.cwd(),
+                        "dist",
+                        relPath,
+                        "index.html",
+                    );
+                    if (!fs.existsSync(htmlPath)) return true;
+                    const headChunk = fs
+                        .readFileSync(htmlPath, "utf8")
+                        .slice(0, 8192);
+                    return !/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(
+                        headChunk,
+                    );
+                } catch {
+                    return true;
+                }
+            },
+        }),
         mdx(),
     ],
     markdown: {

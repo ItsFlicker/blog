@@ -4,6 +4,7 @@ published: 2026-12-10
 tags: [LLM, Eval, Pwn, Web]
 category: LLM
 draft: false
+unlisted: true
 ---
 
 上个月在写一个 CTF 出题 Agent，写着写着遇到一个很实际的问题：如果出题方和解题方用的基座模型差不多，那题目能不能拉开差距，很大程度上取决于语料和工具。
